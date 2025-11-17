@@ -1,4 +1,4 @@
-FROM ubuntu:latest
+FROM nvidia/cuda:12.8.0-cudnn-devel-ubuntu22.04
 RUN apt update && apt install -y openssh-server && \
     apt clean && \
     rm -rf /var/lib/apt/lists/*
@@ -8,5 +8,8 @@ RUN sed -i 's/#PermitRootLogin prohibit-password/PermitRootLogin prohibit-passwo
     sed -i 's/#PasswordAuthentication yes/PasswordAuthentication no/' /etc/ssh/sshd_config && \
     sed -i 's/#PubkeyAuthentication yes/PubkeyAuthentication yes/' /etc/ssh/sshd_config
 EXPOSE 22
-CMD ["/usr/sbin/sshd", "-D"]
+COPY entrypoint.sh /entrypoint.sh
+RUN chmod +x /entrypoint.sh
+
+CMD ["/entrypoint.sh"]
 
